@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#fff5f8" />
+  <title>cati — 治愈系猫猫性格测试</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <!-- ★ 百度统计：将 YOUR_BAIDU_ID 替换为你在 tongji.baidu.com 获取的 ID ★ -->
+  <script>
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "https://hm.baidu.com/hm.js?YOUR_BAIDU_ID";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+  </script>
+
+  <style>
+    /* ─── 设计 Token ─── */
+    :root {
+      --bg:       #fff5f8;
+      --fg:       #6b5b63;
+      --muted:    #b098a4;
+      --border:   #fce4ec;
+      --card:     rgba(255,255,255,.92);
+      --accent:   #f3a7cc;
+      --pink:     #ffb7c5;
+      --lavender: #c3b1e1;
+      --mint:     #b5e8e0;
+      --shadow:   0 10px 28px rgba(255,182,193,.2);
+    }
+
+    /* ─── 基础 Reset ─── */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: "Noto Sans SC", -apple-system, "PingFang SC", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.55;
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ─── 背景光晕（固定，全屏） ─── */
+    #bg {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(circle at 20% 2%,  rgba(255,182,193,.45), transparent 42%),
+        radial-gradient(circle at 82% 7%,  rgba(250,208,230,.4),  transparent 40%),
+        radial-gradient(ellipse 70% 45% at 50% 0%, rgba(240,210,245,.35), transparent 55%),
+        linear-gradient(170deg, #fff0f5 0%, #fff8f0 55%, #f5f0ff 100%);
+    }
+
+    /* ─── 装饰粒子 ─── */
+    #particles {
+      position: fixed; inset: 0; z-index: 0;
+      overflow: hidden; pointer-events: none;
+    }
+    .pt {
+      position: absolute; opacity: .35;
+      animation: floatPt 6s ease-in-out infinite;
+      color: var(--lavender); user-select: none; font-size: .85rem;
+    }
+    @keyframes floatPt {
+      0%,100% { transform: translateY(0) rotate(0deg); }
+      50%     { transform: translateY(-12px) rotate(10deg); }
+    }
+
+    /* ─── 主容器（和测试题生成器一样的居中窄列） ─── */
+    #app {
+      position: relative; z-index: 1;
+      max-width: 430px;
+      margin: 0 auto;
+      min-height: 100dvh;
+    }
+
+    /* ─── 页面通用 ─── */
+    .screen {
+      display: flex; flex-direction: column;
+      min-height: 100dvh;
+      padding: max(3rem, env(safe-area-inset-top)) 1.25rem
+               max(2rem, env(safe-area-inset-bottom));
+      animation: fadeUp .38s ease both;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── 欢迎页 ─── */
+    .welcome-screen {
+      display: flex; flex-direction: column; align-items: center;
+      min-height: 100dvh;
+      padding: max(3rem, env(safe-area-inset-top)) 1.5rem max(2.5rem, env(safe-area-inset-bottom));
+    }
+    .welcome-center {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      width: 100%;
+    }
+    .welcome-card {
+      position: relative;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 1.5rem;
+      padding: 2.5rem 1.5rem;
+      width: 100%;
+      box-shadow: 0 16px 40px rgba(243, 167, 204, 0.25),
+                  inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+      display: flex; flex-direction: column; align-items: center;
+      animation: cardFadeUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+    .welcome-card::before {
+      content: '';
+      position: absolute;
+      inset: 8px;
+      border: 2.5px dashed rgba(243, 167, 204, 0.6);
+      border-radius: 1.2rem;
+      pointer-events: none;
+    }
+    .welcome-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(243, 167, 204, 0.15) 0%, transparent 8%),
+        radial-gradient(circle at 90% 80%, rgba(191, 151, 234, 0.1) 0%, transparent 8%),
+        radial-gradient(circle at 85% 15%, rgba(243, 167, 204, 0.12) 0%, transparent 6%),
+        radial-gradient(circle at 15% 85%, rgba(191, 151, 234, 0.15) 0%, transparent 6%);
+      pointer-events: none;
+    }
+    .welcome-title {
+      text-align: center;
+      font-size: 3.2rem; font-weight: 800;
+      letter-spacing: .1em;
+      margin: 0 0 1rem;
+      background: linear-gradient(135deg, #f3a7cc, #bf97ea);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .welcome-sub {
+      text-align: center; color: var(--muted);
+      font-size: 1.05rem; font-weight: 500; letter-spacing: .05em;
+      margin: 0 0 1.2rem;
+    }
+    .welcome-desc {
+      text-align: center; color: #c49eb4;
+      font-size: 1.6rem; font-weight: 600;
+      margin: 0 0 1.8rem;
+      display: inline-block;
+      animation: waveKaomoji 2.5s ease-in-out infinite;
+      transform-origin: bottom center;
+    }
+    .welcome-author {
+      display: inline-flex; align-items: center; justify-content: center; gap: .3rem;
+      font-size: .75rem; color: #b479a0;
+      background: rgba(243, 167, 204, 0.15);
+      border: 1px solid rgba(243, 167, 204, 0.3);
+      padding: .35rem .8rem; border-radius: 999px;
+      margin: -0.8rem 0 1.5rem;
+      transition: all .2s ease;
+      text-decoration: none;
+    }
+    .welcome-author:hover {
+      background: rgba(243, 167, 204, 0.25);
+      transform: translateY(-1px);
+    }
+    .welcome-author svg {
+      width: 14px; height: 14px; fill: currentColor;
+    }
+    .welcome-tags {
+      display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap;
+    }
+    .w-tag {
+      font-size: .85rem; padding: .35rem .9rem; border-radius: 999px;
+      background: rgba(255,255,255,0.6);
+      border: 1px solid rgba(255,255,255,0.9);
+      color: #b479a0; font-weight: 600;
+      box-shadow: 0 4px 12px rgba(227,160,194,0.15);
+    }
+    .welcome-btn {
+      width: 100%; padding: 1.1rem; font-size: 1.1rem; border-radius: 1.2rem;
+      margin-bottom: 1rem;
+      animation: btnBreathe 2.5s ease-in-out infinite;
+    }
+    .welcome-btn:active {
+      transform: scale(.96) !important;
+      animation: none;
+    }
+    @keyframes cardFadeUp {
+      from { opacity: 0; transform: translateY(25px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes waveKaomoji {
+      0%, 100% { transform: rotate(-3deg) translateY(0); }
+      50% { transform: rotate(3deg) translateY(-4px); }
+    }
+    @keyframes btnBreathe {
+      0%, 100% { box-shadow: 0 8px 20px rgba(243, 167, 204, 0.3); transform: scale(1); }
+      50% { box-shadow: 0 12px 28px rgba(243, 167, 204, 0.6); transform: scale(1.015); }
+    }
+    .welcome-footer {
+      text-align: center; color: rgba(176, 152, 164, 0.7);
+      font-size: .75rem; margin: 0 0 1rem;
+    }
+
+    /* ─── 背景猫猫 ─── */
+    .bg-cats {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+    }
+    .kaomoji-wrap {
+      position: absolute;
+      opacity: 0.8;
+      pointer-events: none;
+    }
+    .kaomoji-wrap.top-left {
+      top: 5%;
+      left: 3%;
+      animation: floatBgScale 4s ease-in-out infinite;
+    }
+    .kaomoji-wrap.top-left .kaomoji-bg {
+      font-size: 2.5rem;
+      line-height: 1.2;
+      color: rgba(255, 255, 255, 0.85);
+      text-shadow: 0 4px 12px rgba(243, 167, 204, 0.6), 0 1px 4px rgba(191, 151, 234, 0.4);
+    }
+    .kaomoji-wrap.bottom-right {
+      bottom: 20%;
+      left: 50%;
+      margin-left: -100px;
+      animation: floatBg 3.5s ease-in-out infinite 0.5s;
+    }
+    .kaomoji-wrap.bottom-right .kaomoji-bg {
+      color: #e2c2d4;
+      text-shadow: 
+        -1px -1px 2px #fff, 1px -1px 2px #fff, -1px 1px 2px #fff, 1px 1px 2px #fff,
+        0 0 8px #fff, 0 0 15px #fff, 0 0 25px #fff;
+    }
+    .kaomoji-bg {
+      font-family: "Courier New", Courier, monospace;
+      white-space: pre;
+      font-size: 1.1rem;
+      font-weight: bold;
+      line-height: 1.35;
+    }
+    @keyframes floatBg {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+    }
+    @keyframes floatBgScale {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-20px); }
+    }
+
+    /* ─── 按钮 ─── */
+    .btn {
+      display: block; width: 100%;
+      border: none; border-radius: 999px;
+      padding: 1rem 1.2rem;
+      font-size: 1rem; font-weight: 700; font-family: inherit;
+      cursor: pointer; color: #fff;
+      background: linear-gradient(135deg, #f3a7cc, #bf97ea);
+      box-shadow: 0 12px 28px rgba(227,160,194,.34);
+      margin-top: auto;
+      transition: transform .12s, opacity .12s;
+    }
+    .btn:active { transform: scale(.97); opacity: .9; }
+    .btn-ghost {
+      background: rgba(255,255,255,.9);
+      color: var(--fg);
+      box-shadow: none;
+      border: 1px solid var(--border);
+      font-weight: 500;
+    }
+    .btns { display: flex; flex-direction: column; gap: .75rem; margin-top: 1.5rem; }
+
+    /* ─── 顶部导航条 ─── */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1.2rem;
+    }
+    .topbar-back {
+      width: 36px; height: 36px; border-radius: 50%; border: none;
+      background: rgba(255,255,255,.9);
+      border: 1px solid var(--border);
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; color: var(--muted);
+      transition: transform .12s;
+    }
+    .topbar-back:active { transform: scale(.92); }
+    .topbar-badge {
+      font-size: .72rem; padding: .28rem .75rem; border-radius: 999px;
+      background: linear-gradient(135deg, #f3a7cc, #bf97ea);
+      color: #fff; font-weight: 600;
+    }
+    .topbar-count {
+      font-size: .85rem; color: var(--muted); font-weight: 500;
+      min-width: 36px; text-align: right;
+    }
+
+    /* ─── 进度条 ─── */
+    .prog-wrap { position: relative; margin-bottom: 2.2rem; }
+    .prog-bar {
+      height: 6px; border-radius: 999px;
+      background: #f1e6ee; overflow: hidden;
+    }
+    .prog-inner {
+      height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, var(--mint), #f3a7cc);
+      transition: width .4s cubic-bezier(.4,0,.2,1);
+    }
+    .prog-cat {
+      position: absolute; top: -20px;
+      font-size: 1.2rem; line-height: 1;
+      transition: left .4s cubic-bezier(.4,0,.2,1);
+      transform: translateX(-50%) scaleX(-1);
+    }
+
+    /* ─── 题目卡片 ─── */
+    .q-card {
+      background: rgba(255,255,255,.9);
+      border: 1px solid var(--border);
+      border-radius: 1.5rem;
+      padding: 1.35rem 1.2rem;
+      box-shadow: 0 10px 26px rgba(223,171,200,.16);
+      margin-bottom: 1.2rem;
+    }
+    .q-num {
+      font-size: .72rem; font-weight: 600;
+      color: var(--muted); margin-bottom: .55rem;
+      letter-spacing: .04em;
+    }
+    .q-text {
+      font-size: 1.1rem; font-weight: 700;
+      line-height: 1.6; color: var(--fg); margin: 0;
+    }
+
+    /* ─── 选项 ─── */
+    .opts { display: flex; flex-direction: column; gap: .7rem; margin-bottom: 1.5rem; }
+    .opt {
+      width: 100%; text-align: left;
+      font-family: inherit; font-size: .9rem; font-weight: 500;
+      padding: .9rem 1rem; border-radius: 1rem;
+      border: 1.5px solid var(--border);
+      background: rgba(255,255,255,.86);
+      color: var(--fg); cursor: pointer;
+      box-shadow: 0 6px 18px rgba(220,175,202,.13);
+      display: flex; align-items: center; gap: .75rem;
+      transition: border-color .18s, background .18s, transform .1s;
+    }
+    .opt:active { transform: scale(.985); }
+    .opt.picked {
+      background: rgba(244,201,229,.35);
+      border-color: rgba(216,140,198,.7);
+    }
+    .opt-badge {
+      width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .72rem; font-weight: 700;
+      background: var(--border); color: var(--muted);
+      transition: background .18s, color .18s;
+    }
+    .opt.picked .opt-badge {
+      background: linear-gradient(135deg, #f3a7cc, #bf97ea);
+      color: #fff;
+    }
+    .opt-check { margin-left: auto; font-size: 1.1rem; opacity: 0; transition: opacity .2s; }
+    .opt.picked .opt-check { opacity: 1; }
+
+    /* ─── 题目导航 ─── */
+    .q-nav {
+      display: flex; gap: 1rem; margin-top: auto;
+    }
+    .q-nav-btn {
+      flex: 1; padding: .9rem; border-radius: 999px;
+      font-size: .95rem; font-weight: 600; font-family: inherit;
+      cursor: pointer; transition: all .15s;
+    }
+    .q-nav-prev {
+      background: rgba(255,255,255,.8); border: 1px solid var(--border); color: var(--muted);
+    }
+    .q-nav-prev:active { transform: scale(.96); background: #fce4ec; }
+    .q-nav-next {
+      background: linear-gradient(135deg, #f3a7cc, #bf97ea); border: none; color: #fff;
+      box-shadow: 0 8px 20px rgba(227,160,194,.3);
+    }
+    .q-nav-next:active { transform: scale(.96); }
+    .q-nav-next:disabled {
+      background: #e2d5de; box-shadow: none; color: #fff; cursor: not-allowed; transform: none;
+    }
+
+    /* ─── Loading ─── */
+    .loading-screen {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      min-height: 100dvh; gap: 1rem;
+      padding: 2rem 1.25rem;
+    }
+    @keyframes bouncePaw {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-15px) scale(1.1); }
+    }
+    .loading-paw {
+      font-size: 3.5rem;
+      animation: bouncePaw 1s ease-in-out infinite;
+      color: var(--accent);
+    }
+    .loading-txt { color: var(--muted); font-size: .9rem; margin-top: .5rem; }
+
+    /* ─── 结果页：员工证 ID 卡 ─── */
+    .result-screen {
+      display: flex; flex-direction: column; align-items: stretch;
+      min-height: 100dvh;
+      width: 100%;
+      max-width: 100%;
+      padding: max(3rem, env(safe-area-inset-top)) 1.1rem
+               max(2rem, env(safe-area-inset-bottom));
+      animation: fadeUp .38s ease both;
+    }
+
+    .result-topbar {
+      width: 100%; display: flex; align-items: center;
+      justify-content: space-between; margin-bottom: 1rem; flex-shrink: 0;
+    }
+    .result-retry-btn {
+      font-size: .78rem; padding: .45rem 1rem; border-radius: 999px;
+      background: rgba(255,255,255,.9); color: var(--muted);
+      border: 1px solid var(--border); cursor: pointer; font-family: inherit;
+      transition: transform .12s;
+    }
+    .result-retry-btn:active { transform: scale(.95); }
+
+    .id-outer {
+      background: radial-gradient(circle, rgba(243,167,204,0.35) 1.2px, transparent 1.3px);
+      background-size: 10px 10px;
+      background-color: #fff8fb;
+      border-radius: 1.4rem;
+      padding: .45rem;
+      margin-bottom: 1.1rem;
+      width: 100%;
+    }
+    .id-card {
+      position: relative;
+      background: #fff;
+      border: 2px solid #f3a7cc;
+      border-radius: 1.15rem;
+      box-shadow: 0 16px 40px rgba(243,167,204,0.32);
+      overflow: hidden;
+    }
+    .id-header {
+      position: relative; z-index: 1;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: .6rem 1rem;
+      background: linear-gradient(135deg, #ffd6e8, #e8d0f5);
+      border-bottom: 1px solid rgba(243,167,204,0.35);
+    }
+    .id-paws { font-size: 1.05rem; letter-spacing: .1em; line-height: 1; }
+    .id-title {
+      font-size: .9rem; font-weight: 800; color: #3a2f3d;
+      letter-spacing: .06em;
+    }
+    .id-body {
+      position: relative; z-index: 1;
+      display: flex;
+      padding: .85rem .85rem .65rem;
+      gap: .75rem;
+      align-items: flex-start;
+    }
+    .id-fields {
+      flex: 1;
+      min-width: 0;
+      display: flex; flex-direction: column; gap: .55rem;
+    }
+    .id-row { }
+    .id-row-label {
+      font-size: .58rem; font-weight: 700; letter-spacing: .1em;
+      color: #c3a0b0; text-transform: uppercase; margin-bottom: .12rem;
+    }
+    .id-row-value { font-size: .82rem; color: #4a3f55; font-weight: 500; line-height: 1.45; }
+    .id-name-line { }
+    .id-name-big { font-size: 1.22rem; font-weight: 800; color: #3a2f3d; line-height: 1.2; }
+    .id-name-en  { font-size: .7rem; color: var(--muted); font-weight: 500; margin-top: .1rem; }
+
+    .id-avatar {
+      width: 120px; flex-shrink: 0;
+      border-radius: .85rem;
+      overflow: hidden;
+      background: #f5f0fa;
+      box-shadow: inset 0 0 0 1px rgba(243,167,204,0.35);
+      animation: avatarIn .5s cubic-bezier(.34,1.56,.64,1) both;
+    }
+    @keyframes avatarIn {
+      from { transform: scale(0.88) translateY(8px); opacity: 0; }
+      to   { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .id-avatar img {
+      width: 120px; height: 120px;
+      display: block; object-fit: cover; object-position: top;
+      transform: scale(1.12); transform-origin: top left;
+    }
+
+    .id-footer {
+      position: relative;
+      z-index: 1;
+      display: flex; align-items: center; justify-content: flex-end;
+      padding: .45rem 1rem .6rem;
+      border-top: 1px dashed #fce4ec;
+      background: rgba(255,255,255,0.65);
+    }
+    .id-no { font-size: .72rem; font-weight: 700; color: #8a7080; letter-spacing: .04em; }
+
+    .id-watermark {
+      position: absolute; left: 50%; top: 50%;
+      transform: translate(-50%, -50%) rotate(-20deg);
+      font-size: clamp(2.2rem, 14vw, 3.2rem);
+      font-weight: 800; color: #f3a7cc;
+      opacity: 0.08; pointer-events: none; white-space: nowrap;
+      max-width: 90%;
+      text-align: center;
+      z-index: 0;
+    }
+
+    .cat-desc-full {
+      width: 100%;
+      background: rgba(255,255,255,.92);
+      border: 1px solid var(--border);
+      border-radius: 1.1rem;
+      padding: 1.1rem 1.15rem;
+      box-shadow: 0 8px 20px rgba(222,175,203,.12);
+      margin-bottom: 1rem;
+    }
+    .cat-desc-full p {
+      font-size: .88rem; line-height: 1.85; color: var(--fg);
+      margin: 0 0 .75rem;
+    }
+    .cat-desc-full p:last-child { margin-bottom: 0; }
+    .cat-desc-quote {
+      font-size: .82rem; line-height: 1.7; color: var(--muted);
+      font-style: italic; margin: 0;
+      padding: .55rem .85rem;
+      border-left: 3px solid var(--mint);
+      background: rgba(181,232,224,.18);
+      border-radius: .3rem .75rem .75rem .3rem;
+    }
+
+    .share-btn {
+      width: 100%;
+      border: none; border-radius: 999px; padding: 1rem;
+      font-size: .95rem; font-weight: 700; font-family: inherit;
+      cursor: pointer; color: #fff;
+      background: linear-gradient(135deg, #f3a7cc, #bf97ea);
+      box-shadow: 0 12px 28px rgba(227,160,194,.34);
+      margin-bottom: .75rem;
+      transition: transform .12s, opacity .12s;
+    }
+    .share-btn:active { transform: scale(.97); opacity: .9; }
+    .again-btn {
+      width: 100%;
+      border: 1px solid var(--border); border-radius: 999px; padding: .9rem;
+      font-size: .9rem; font-weight: 500; font-family: inherit;
+      cursor: pointer;
+      background: rgba(255,255,255,.9); color: var(--fg);
+      transition: transform .12s;
+    }
+    .again-btn:active { transform: scale(.97); }
+
+    /* 全部猫猫列表 */
+    .browse-screen {
+      display: flex; flex-direction: column;
+      min-height: 100dvh;
+      width: 100%;
+      max-width: 100%;
+      padding: max(3rem, env(safe-area-inset-top)) 1.1rem
+               max(2rem, env(safe-area-inset-bottom));
+      animation: fadeUp .38s ease both;
+    }
+    .browse-hint { font-size: .82rem; color: var(--muted); margin: 0 0 .9rem; text-align: center; }
+    .cat-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: .75rem;
+      margin-bottom: 1.2rem;
+    }
+    .cat-mini-card {
+      position: relative;
+      background: #fff; border: 1.5px solid var(--border);
+      border-radius: 1rem; overflow: hidden;
+      cursor: pointer; transition: transform .12s, box-shadow .12s;
+      padding: 0; text-align: left; font: inherit; color: inherit; width: 100%;
+    }
+    .cat-mini-card:active { transform: scale(.97); }
+    .cat-mini-img-wrap {
+      width: 100%; aspect-ratio: 1/1; overflow: hidden;
+    }
+    .cat-mini-img-wrap img {
+      width: 100%; height: 100%; object-fit: cover; object-position: top; display: block;
+      transform: scale(1.12); transform-origin: top left;
+    }
+    img[data-key="A"] {
+      transform: scale(1.12) translateY(-6%);
+    }
+    .cat-mini-info { padding: .5rem .6rem .6rem; }
+    .cat-mini-breed { font-size: .62rem; color: var(--muted); }
+    .cat-mini-name  { font-size: .88rem; font-weight: 800; color: #3a2f3d; line-height: 1.25; }
+    .cat-mini-title { font-size: .68rem; color: var(--muted); margin-top: .15rem; }
+    .cat-mini-card.mine { border-color: #f3a7cc; box-shadow: 0 4px 16px rgba(243,167,204,.3); }
+    .cat-mine-badge {
+      position: absolute; top: .35rem; right: .35rem; z-index: 1;
+      font-size: .55rem; font-weight: 700; color: #fff;
+      background: linear-gradient(135deg, #f3a7cc, #bf97ea);
+      padding: .15rem .4rem; border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div>
+<div class="bg-cats" aria-hidden="true">
+  <!-- 探头猫 -->
+  <svg class="bg-cat bg-cat-1" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <path d="M 20 100 L 20 50 Q 50 30 80 50 L 80 100 Z" fill="#fff" opacity="0.8"/>
+    <path d="M 20 50 L 15 20 L 40 40 Z" fill="#ffb7c5" opacity="0.6"/>
+    <path d="M 80 50 L 85 20 L 60 40 Z" fill="#ffb7c5" opacity="0.6"/>
+    <circle cx="35" cy="60" r="3.5" fill="#4a3f55" opacity="0.8"/>
+    <circle cx="65" cy="60" r="3.5" fill="#4a3f55" opacity="0.8"/>
+    <path d="M 45 70 Q 50 75 55 70" stroke="#4a3f55" stroke-width="2" fill="none" opacity="0.8"/>
+    <ellipse cx="50" cy="66" rx="3" ry="2" fill="#ffb7c5" opacity="0.8"/>
+  </svg>
+  <!-- 睡觉猫 -->
+  <svg class="bg-cat bg-cat-2" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="50" cy="60" rx="40" ry="30" fill="#fff" opacity="0.7"/>
+    <path d="M 25 45 L 20 20 L 40 35 Z" fill="#c3b1e1" opacity="0.5"/>
+    <path d="M 75 45 L 80 20 L 60 35 Z" fill="#c3b1e1" opacity="0.5"/>
+    <path d="M 35 60 Q 40 65 45 60" stroke="#4a3f55" stroke-width="2" fill="none" opacity="0.6"/>
+    <path d="M 55 60 Q 60 65 65 60" stroke="#4a3f55" stroke-width="2" fill="none" opacity="0.6"/>
+    <path d="M 80 70 Q 95 70 90 50 Q 85 30 70 40" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" opacity="0.7"/>
+  </svg>
+  <!-- 爪子 -->
+  <svg class="bg-cat bg-cat-3" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="50" cy="60" r="25" fill="#fff" opacity="0.8"/>
+    <circle cx="30" cy="35" r="10" fill="#fff" opacity="0.8"/>
+    <circle cx="50" cy="25" r="12" fill="#fff" opacity="0.8"/>
+    <circle cx="70" cy="35" r="10" fill="#fff" opacity="0.8"/>
+    <circle cx="50" cy="65" r="12" fill="#ffb7c5" opacity="0.6"/>
+    <circle cx="30" cy="35" r="4" fill="#ffb7c5" opacity="0.6"/>
+    <circle cx="50" cy="25" r="5" fill="#ffb7c5" opacity="0.6"/>
+    <circle cx="70" cy="35" r="4" fill="#ffb7c5" opacity="0.6"/>
+  </svg>
+</div>
+<div id="particles" aria-hidden="true"></div>
+<main id="app"></main>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ─── 题目数据（10题 × 4选项 ABCD）─── */
+  var Q = [
+    { text:"看着稍微有点乱的房间，你的内心OS是？", opts:[
+      { label:"立刻动手，把东西分门别类收纳整齐才舒服", val:"A" },
+      { label:"乱中有序，只要我找得到东西就不用管它", val:"B" },
+      { label:"叹口气，要是有人能帮我一起收拾就好了", val:"C" },
+      { label:"突然来了灵感，干脆把家具位置重新布置一遍！", val:"D" }]},
+    { text:"朋友约你吃饭但没说吃啥，你会？", opts:[
+      { label:"立刻问清楚：哪家店？几点？几个人？", val:"A" },
+      { label:"到了再说，随机挑选一家顺眼的", val:"B" },
+      { label:"「都行呀，你定就好，我配合你」", val:"C" },
+      { label:"提议：「要不探那家新开的店？」", val:"D" }]},
+    { text:"你的外卖迟到了20分钟，你会？", opts:[
+      { label:"打开APP看骑手位置，计算还要多久", val:"A" },
+      { label:"饿了先吃零食，反正总会到的", val:"B" },
+      { label:"担心骑手是不是出事了，要不好评安慰下", val:"C" },
+      { label:"给骑手发消息：我好饿饿饿饿饿饿", val:"D" }]},
+    { text:"家里突然停电，你的第一反应是？", opts:[
+      { label:"检查电闸、问邻居、排查原因，必须搞清楚", val:"A" },
+      { label:"手机还有电就行，先躺平玩会儿", val:"B" },
+      { label:"给室友发消息：「啊啊啊停电了好可怕！」", val:"C" },
+      { label:"点根蜡烛，感觉很有氛围，拍张照", val:"D" }]},
+    { text:"刷到一只超可爱的猫咪视频，你会？", opts:[
+      { label:"研究这是什么品种、多少钱、好养吗", val:"A" },
+      { label:"疯狂点赞收藏，然后继续刷下一个", val:"B" },
+      { label:"立刻转发给朋友：「啊啊啊你看这个！」", val:"C" },
+      { label:"脑补如果自己是猫，会怎么拍这个视频", val:"D" }]},
+  { text:"周末原本打算出门，结果突然下起了倾盆大雨，你会？", opts:[
+    { label:"迅速调整计划，把原本要在外面做的事换成室内平替版", val:"A" },
+    { label:"太好了！刚好有正当理由躺在床上睡一整天", val:"B" },
+    { label:"一个人泡杯咖啡看书听雨，享受不被打扰的独处时光", val:"C" },
+    { label:"觉得下雨天很有氛围，立刻决定拍一组雨天emo大片", val:"D" }]},
+    { text:"你理想的假期是？", opts:[
+      { label:"有规划地打卡，把想去的地方都去一遍", val:"A" },
+      { label:"睡到自然醒，想吃吃想睡睡，无计划", val:"B" },
+      { label:"和重要的人待在一起，做什么都行", val:"C" },
+      { label:"来一场说走就走，去没去过的地方", val:"D" }]},
+    { text:"遇到选择困难症时，你通常？", opts:[
+      { label:"列个表，分析每个选项的利弊", val:"A" },
+      { label:"随便选一个，反正选错了也能改", val:"B" },
+      { label:"问身边的人，听听他们的建议", val:"C" },
+      { label:"「小孩子才做选择，我能不能都要？」", val:"D" }]},
+    { text:"你的手机桌面通常是？", opts:[
+      { label:"分类整理，每个APP都在该在的位置", val:"A" },
+      { label:"随缘，能找得到就行", val:"B" },
+      { label:"有很多和朋友的合照，看着就开心", val:"C" },
+      { label:"经常换主题，看心情换风格", val:"D" }]},
+    { text:"如果用一种状态形容你，最像？", opts:[
+      { label:"一台精准运转的机器，靠谱稳定", val:"A" },
+      { label:"一片云，飘到哪算哪，自在舒服", val:"B" },
+      { label:"一杯热奶茶，温暖治愈", val:"C" },
+      { label:"一盒巧克力，永远不知道下一颗什么味", val:"D" }]}
+  ];
+
+  /* ─── 猫猫数据（4单属性 + 6双属性 = 10种）─── */
+  var CATS = {
+    /* 单属性 */
+    A:  { breed:"阿比西尼亚猫", name:"法老甄选喵尊", en:"Abyssinian",       color:"#d4956a", img:"assets/cat-A.png",
+          no:"NO.00001", title:"首席时间线调度官",
+          tags:["精准","靠谱","计划控"],
+          desc:"你的人生像一张精密的甘特图。混乱中保持清醒，是身边人最信赖的那只猫。",
+          quote:"没有计划的旅行，只是一场说走就走的迷路。",
+          longDesc:"你的性格底色是极致的「秩序与掌控」。就像灵动敏捷的阿比西尼亚猫，你对生活有着清晰的规划和极高的要求。在人群中，你永远是那个最靠谱、最能兜底的角色。你习惯将复杂的问题拆解成清晰的步骤，讨厌失控和无序。虽然有时会被认为有些强迫症或工作狂，但正是这种对完美的追求，让你在关键时刻总能力挽狂澜。你的内心其实也渴望偶尔的放松，只是你需要在一个绝对安全、一切尽在掌握的环境里，才会展露柔软的一面。" },
+    B:  { breed:"橘猫", name:"橘山饭霸",     en:"Orange Tabby",     color:"#e8a86c", img:"assets/cat-B.png",
+          no:"NO.00002", title:"摸鱼执行总监",
+          tags:["随性","佛系","快乐肥猫"],
+          desc:"人生苦短，先吃好这碗饭再说。你是那种能把「躺平」活成人生哲学的存在。",
+          quote:"饿了就吃，困了就睡，这就是我的全部秘诀。",
+          longDesc:"「人生苦短，再来一碗」是你最真实的人生写照。你拥有橘猫般随遇而安、心宽体胖的豁达灵魂。在这个充满内耗和焦虑的时代，你自带一种神奇的「反内耗」结界。你不会为了虚无缥缈的目标折磨自己，比起画大饼，你更在乎今天的外卖好不好吃、周末的觉睡得够不够饱。你脾气极好，懂得放过自己，也懂得包容他人。这种看似「躺平」的哲学，其实是一种极高的人生智慧——在平凡的日常中，稳稳地抓住属于自己的那份小确幸。" },
+    C:  { breed:"布偶猫", name:"仙宫玉面娇郎", en:"Ragdoll",           color:"#d4a4e8", img:"assets/cat-C.png",
+          no:"NO.00003", title:"暖心情绪托管员",
+          tags:["温暖","陪伴","治愈系"],
+          desc:"你是永远接得住别人情绪的人。只要你在，空气都会变得柔软一点。",
+          quote:"能被需要，是一种了不起的温柔。",
+          longDesc:"你是人间行走的「情绪治愈仪」。如同柔软甜美的布偶猫，你天生具备极强的共情能力和包容心。在朋友眼中，你是一个完美的倾听者和陪伴者，总能敏锐地察觉到他人情绪的细微变化，并给出最恰到好处的安慰。你讨厌冲突和争吵，向往和平温馨的人际关系。虽然你习惯于照顾别人的感受，有时甚至会委屈自己，但你散发出的那种毫无攻击性的温柔，总能让靠近你的人感到如沐春风。你存在的本身，就是一种了不起的治愈力。" },
+    D:  { breed:"暹罗猫", name:"玄色改面尊主", en:"Siamese",           color:"#7db8c6", img:"assets/cat-D.png",
+          no:"NO.00004", title:"脑洞与话题发明家",
+          tags:["创意","特立独行","脑洞王"],
+          desc:"别人眼中的奇怪，在你这里都是灵感。大脑里永远有一个新计划在悄悄发芽。",
+          quote:"世界那么大，为什么要走别人走过的路？",
+          longDesc:"你的灵魂深处住着一个「永不休眠的创意引擎」。就像古灵精怪、话痨又聪明的暹罗猫，你拒绝一切枯燥和千篇一律。你的脑洞极大，思维跳跃，总能从别人意想不到的角度看待世界。你对新鲜事物充满好奇，喜欢打破常规，甚至带点叛逆的幽默感。在团队中，你是当之无愧的「点子王」和气氛活跃者。虽然有时你的天马行空会让人跟不上节奏，但你那份不被世俗定义的独特魅力，正是你最耀眼的闪光点。" },
+    /* 双属性 */
+    AB: { breed:"英短", name:"英伦肥爵",     en:"British Shorthair", color:"#8ab8b8", img:"assets/cat-AB.png",
+          no:"NO.00005", title:"有原则的松弛感顾问",
+          tags:["有原则","不死板","精英放松"],
+          desc:"你有计划的骨子，也有随缘的灵魂。讲原则但不钻牛角尖，稳中带着一丝可爱。",
+          quote:"规则是用来被理解的，不是用来被迷信的。",
+          longDesc:"你完美诠释了什么是「有边界感的松弛」。如同圆润内敛的英国短毛猫，你既有条理分明的一面，又懂得适时放慢脚步。你对待工作和生活有着清晰的界限：该认真时绝不含糊，该摸鱼时也心安理得。你不喜欢过度热情的社交，也不爱随波逐流，始终保持着一种体面、从容的「英伦范儿」。你内心有一套自己的准则，只要不触碰底线，你对世界有着极大的包容度。这种「稳中带皮」的性格，让你在任何环境下都能游刃有余。" },
+    AC: { breed:"缅因猫", name:"莽荒毛狮翁君", en:"Maine Coon",        color:"#8fa8cc", img:"assets/cat-AC.png",
+          no:"NO.00006", title:"温柔大只项目经理",
+          tags:["温柔有力","靠谱暖男","大猫能量"],
+          desc:"你既能扛起事情，也能接住别人。靠谱和温暖在你这里从不冲突，大将之风。",
+          quote:"先把事情做好，然后好好陪你。",
+          longDesc:"你的性格可以用「心有猛虎，细嗅蔷薇」来形容。就像体型庞大却性格温顺的缅因猫，你自带一种让人安心的「大佬气场」。你外表看起来成熟、稳重甚至有些威严，但内心却极其柔软细腻。在团队或朋友圈里，你总是那个默默扛下重任、为大家遮风挡雨的「保护者」。你不仅能力出众，更难得的是你不居功自傲，懂得照顾每一个人的感受。这种强大与温柔并存的反差萌，让你拥有着无与伦比的人格魅力。" },
+    AD: { breed:"斯芬克斯", name:"天外无毛散仙", en:"Sphynx",            color:"#c8a4a4", img:"assets/cat-AD.png",
+          no:"NO.00007", title:"反套路研发总监",
+          tags:["天马行空","执行力强","非主流精英"],
+          desc:"你有超前的想法，也有把它落地的能力。看起来特立独行，内里逻辑严密得可怕。",
+          quote:"我不是异类，我只是来自未来。",
+          longDesc:"你是打破常规的「先锋探索者」。如同独特且充满争议的斯芬克斯无毛猫，你注定不属于平庸。你拥有极其敏锐的直觉和超强的执行力，脑子里那些看似离经叛道的想法，你总有办法将它们完美落地。你不在乎世俗的眼光，甚至享受那种「别人笑我太疯癫」的孤独感。你有着严密的内在逻辑，看问题往往直击本质。虽然你的锋芒有时会让人觉得难以接近，但懂你的人自然会为你那份纯粹和极致而深深折服。" },
+    BC: { breed:"美短", name:"斑纹憨山君",   en:"American Shorthair",color:"#b8a890", img:"assets/cat-BC.png",
+          no:"NO.00008", title:"社区气氛组组长",
+          tags:["随和","暖心","平凡可爱"],
+          desc:"你是最朴实的那种治愈。不张扬、不复杂，真实地喜欢身边的一切，已经很了不起。",
+          quote:"烟火气和人情味，才是最好闻的香。",
+          longDesc:"你是生活中最不可或缺的「万能黏合剂」。就像活泼亲人、适应力极强的美国短毛猫，你性格随和、开朗，无论把你放在什么环境里，你都能迅速融入并找到自己的舒适区。你没有太强的胜负欲，也不喜欢搞小圈子，对待每个人都真诚友善。你热爱生活中的烟火气，喜欢和朋友分享日常的琐碎与快乐。你或许不是人群中最张扬的那一个，但你那种不矫情、不做作的真实感，让你成为了大家最愿意亲近和信赖的伙伴。" },
+    BD: { breed:"孟加拉猫", name:"旷野驰影猎尊", en:"Bengal",            color:"#c8a04a", img:"assets/cat-BD.png",
+          no:"NO.00009", title:"野路子冒险策划",
+          tags:["自由","野性","创意洒脱"],
+          desc:"你永远不会困在同一个地方。自由、本能、天马行空，你的人生是场没有终点的旷野。",
+          quote:"风往哪里吹，我就往哪里跑。",
+          longDesc:"你的血管里流淌着「向往旷野的风」。如同带着豹纹、充满野性美的孟加拉猫，你天生热爱自由，讨厌被规则和日常琐事束缚。你精力充沛，充满冒险精神，总是在寻找下一个刺激和挑战。对你来说，生命的意义在于体验不同的风景，而不是按部就班地度过一生。你做事全凭直觉和热情，雷厉风行，有着极强的感染力。虽然有时会显得有些冲动，但你那份永远热血沸腾的生命力，总能轻易点燃周围的人。" },
+    CD: { breed:"波斯猫", name:"冷艳郡主喵",   en:"Persian",           color:"#c9a8e0", img:"assets/cat-CD.png",
+          no:"NO.00010", title:"氛围美学策展人",
+          tags:["优雅","温柔创意","气质型"],
+          desc:"你把温柔和个性都活成了一种美学。不吵闹，不张扬，却总是让人心生向往。",
+          quote:"美好的事物，都值得慢慢欣赏。",
+          longDesc:"你是优雅与品味的「人间富贵花」。就像高贵慵懒的波斯猫，你对生活有着极高的审美要求和仪式感。你性格温和、内敛，不喜欢喧嚣和快节奏，更愿意在安静、舒适的环境里慢慢品味生活。你有着丰富的内心世界和细腻的艺术感知力，可能喜欢阅读、艺术或某些小众的爱好。你待人接物总是彬彬有礼，保持着恰到好处的距离感。你不争不抢，却自带一种让人无法忽视的高级气场，把平淡的日子过成了诗。" }
+  };
+
+  /* ─── SVG 猫猫插图：头部 + 员工证半身像（10种）─── */
+  function faceSvg(earColor, bodyColor, eyeColor, extra) {
+    return '<circle cx="100" cy="105" r="55" fill="'+bodyColor+'"/>'
+         + '<path d="M55 95 Q42 50 58 30 Q72 20 84 58" fill="'+earColor+'" stroke="#4a3f55" stroke-width="1.5"/>'
+         + '<path d="M145 95 Q158 50 142 30 Q128 20 116 58" fill="'+earColor+'" stroke="#4a3f55" stroke-width="1.5"/>'
+         + '<circle cx="82" cy="95" r="7" fill="#fff"/><circle cx="82" cy="95" r="3.5" fill="'+eyeColor+'"/>'
+         + '<circle cx="118" cy="95" r="7" fill="#fff"/><circle cx="118" cy="95" r="3.5" fill="'+eyeColor+'"/>'
+         + '<ellipse cx="100" cy="113" rx="4" ry="3" fill="#e888a0"/>'
+         + '<path d="M91 121 Q100 128 109 121" stroke="#4a3f55" stroke-width="2" fill="none" stroke-linecap="round"/>'
+         + (extra || '');
+  }
+  function makeHeadGroup(key, c) {
+    var s = "";
+    if (key === "A") {
+      s = faceSvg(c, c, "#2a6040",
+           '<ellipse cx="100" cy="160" rx="28" ry="12" fill="'+c+'" opacity=".3"/>'
+         + '<path d="M48 90 Q32 56 52 28 Q66 15 80 54" fill="'+c+'" stroke="#4a3f55" stroke-width="1.5"/>'
+         + '<path d="M152 90 Q168 56 148 28 Q134 15 120 54" fill="'+c+'" stroke="#4a3f55" stroke-width="1.5"/>'
+         + '<circle cx="84" cy="69" r="3" fill="rgba(0,0,0,.15)"/>'
+         + '<circle cx="116" cy="69" r="3" fill="rgba(0,0,0,.15)"/>');
+    } else if (key === "B") {
+      s = faceSvg(c, c, "#1a1a0a",
+           '<line x1="78" y1="55" x2="90" y2="78" stroke="#5a3a1a" stroke-width="1.5"/>'
+         + '<line x1="100" y1="48" x2="100" y2="72" stroke="#5a3a1a" stroke-width="1.5"/>'
+         + '<line x1="122" y1="55" x2="110" y2="78" stroke="#5a3a1a" stroke-width="1.5"/>'
+         + '<ellipse cx="100" cy="155" rx="38" ry="15" fill="'+c+'" opacity=".3"/>');
+    } else if (key === "C") {
+      s = '<ellipse cx="100" cy="130" rx="70" ry="50" fill="'+c+'" opacity=".3"/>'
+         + faceSvg(c, "#fff", "#3a2060", '<ellipse cx="100" cy="80" rx="30" ry="10" fill="rgba(255,255,255,.6)"/>');
+    } else if (key === "D") {
+      var b="#f0dfc0", d="#3a2010";
+      s = faceSvg(d, b, "#1a3a5a",
+           '<path d="M100 50 L84 18 L98 44 L100 52 L102 44 L116 18 Z" fill="'+d+'"/>'
+         + '<ellipse cx="100" cy="130" rx="52" ry="22" fill="'+b+'" opacity=".5"/>');
+    } else if (key === "AB") {
+      s = '<circle cx="100" cy="108" r="60" fill="'+c+'"/>'
+         + '<path d="M50 95 Q36 62 52 40 Q65 30 74 62" fill="'+c+'" stroke="#3d3545" stroke-width="1.5"/>'
+         + '<path d="M150 95 Q164 62 148 40 Q135 30 126 62" fill="'+c+'" stroke="#3d3545" stroke-width="1.5"/>'
+         + '<circle cx="80" cy="96" r="8" fill="#fff"/><circle cx="80" cy="96" r="3.5" fill="#222"/>'
+         + '<circle cx="120" cy="96" r="8" fill="#fff"/><circle cx="120" cy="96" r="3.5" fill="#222"/>'
+         + '<ellipse cx="100" cy="115" rx="4" ry="3" fill="#e888a0"/>'
+         + '<path d="M90 122 H110" stroke="#3d3545" stroke-width="2.5" stroke-linecap="round"/>';
+    } else if (key === "AC") {
+      s = '<ellipse cx="100" cy="125" rx="62" ry="45" fill="'+c+'" opacity=".3"/>'
+         + '<circle cx="100" cy="98" r="52" fill="'+c+'"/>'
+         + '<path d="M100 32 Q48 58 30 98 Q100 48 170 98 Q152 58 100 32" fill="'+c+'" stroke="#3a3048" stroke-width="2"/>'
+         + '<rect x="78" y="30" width="6" height="22" rx="2" fill="#3a3048" transform="rotate(-14 81 41)"/>'
+         + '<rect x="116" y="30" width="6" height="22" rx="2" fill="#3a3048" transform="rotate(14 119 41)"/>'
+         + '<circle cx="82" cy="90" r="6" fill="#fff"/><circle cx="82" cy="90" r="2.5" fill="#222"/>'
+         + '<circle cx="118" cy="90" r="6" fill="#fff"/><circle cx="118" cy="90" r="2.5" fill="#222"/>'
+         + '<ellipse cx="100" cy="108" rx="4" ry="3" fill="#e888a0"/>'
+         + '<path d="M91 116 Q100 122 109 116" stroke="#222" stroke-width="1.5" fill="none"/>';
+    } else if (key === "AD") {
+      var sk="#c8a090";
+      s = '<ellipse cx="100" cy="115" rx="56" ry="50" fill="'+sk+'"/>'
+         + '<path d="M44 95 Q28 40 52 18 Q70 5 86 50" fill="'+sk+'" stroke="#a07060" stroke-width="1.5"/>'
+         + '<path d="M156 95 Q172 40 148 18 Q130 5 114 50" fill="'+sk+'" stroke="#a07060" stroke-width="1.5"/>'
+         + '<path d="M60 80 Q70 70 80 80" stroke="#a07060" stroke-width="1" fill="none"/>'
+         + '<path d="M120 80 Q130 70 140 80" stroke="#a07060" stroke-width="1" fill="none"/>'
+         + '<circle cx="80" cy="95" r="7" fill="#fff"/><circle cx="80" cy="95" r="3" fill="#2a1a3a"/>'
+         + '<circle cx="120" cy="95" r="7" fill="#fff"/><circle cx="120" cy="95" r="3" fill="#2a1a3a"/>'
+         + '<ellipse cx="100" cy="112" rx="4" ry="3" fill="#e87070"/>'
+         + '<path d="M90 120 Q100 127 110 120" stroke="#a07060" stroke-width="1.5" fill="none"/>';
+    } else if (key === "BC") {
+      s = faceSvg(c, "#e8d8c0", "#2a4a1a",
+           '<line x1="75" y1="60" x2="82" y2="82" stroke="#8a6a3a" stroke-width="1.5"/>'
+         + '<line x1="100" y1="52" x2="100" y2="76" stroke="#8a6a3a" stroke-width="1.5"/>'
+         + '<line x1="125" y1="60" x2="118" y2="82" stroke="#8a6a3a" stroke-width="1.5"/>'
+         + '<ellipse cx="100" cy="158" rx="32" ry="12" fill="#e8d8c0" opacity=".3"/>');
+    } else if (key === "BD") {
+      s = '<circle cx="100" cy="105" r="56" fill="'+c+'" stroke="#7a5a20" stroke-width="2"/>'
+         + '<path d="M56 92 Q42 52 60 32 Q80 20 100 20 Q120 20 140 32 Q158 52 144 92" fill="'+c+'" stroke="#7a5a20" stroke-width="1.5"/>'
+         + '<circle cx="76" cy="70" r="5" fill="rgba(0,0,0,.18)"/>'
+         + '<circle cx="124" cy="70" r="5" fill="rgba(0,0,0,.18)"/>'
+         + '<circle cx="90" cy="54" r="4" fill="rgba(0,0,0,.12)"/>'
+         + '<circle cx="110" cy="54" r="4" fill="rgba(0,0,0,.12)"/>'
+         + '<circle cx="78" cy="96" r="7" fill="#0a0a0a" stroke="#e8d060" stroke-width="1.5"/>'
+         + '<circle cx="122" cy="96" r="7" fill="#0a0a0a" stroke="#e8d060" stroke-width="1.5"/>'
+         + '<ellipse cx="100" cy="112" rx="4" ry="3" fill="#d08040"/>'
+         + '<path d="M90 120 Q100 126 110 120" stroke="#5a3a0a" stroke-width="1.5" fill="none"/>';
+    } else {
+      s = '<ellipse cx="100" cy="108" rx="66" ry="60" fill="'+c+'"/>'
+         + '<path d="M56 70 Q50 38 70 28 Q88 22 100 48" fill="'+c+'" stroke="#5a4a6a" stroke-width="2"/>'
+         + '<path d="M144 70 Q150 38 130 28 Q112 22 100 48" fill="'+c+'" stroke="#5a4a6a" stroke-width="2"/>'
+         + '<ellipse cx="100" cy="95" rx="30" ry="24" fill="rgba(255,255,255,.5)"/>'
+         + '<circle cx="82" cy="94" r="6" fill="#2a2030"/><circle cx="118" cy="94" r="6" fill="#2a2030"/>'
+         + '<ellipse cx="100" cy="110" rx="4" ry="3" fill="#e888a0"/>'
+         + '<path d="M92 118 Q100 124 108 118" stroke="#2a2030" stroke-width="1.5" fill="none"/>';
+    }
+    return s;
+  }
+  function suitSvgFragment(c) {
+    return '<path d="M 22 138 Q 100 120 178 138 L 182 270 L 18 270 Z" fill="#3a3a5a" stroke="#2a2a3e" stroke-width="1.2"/>'
+    +  '<path d="M 58 140 L 100 192 L 142 140" fill="#faf8f5" stroke="none"/>'
+    +  '<path d="M 68 150 L 100 182 L 132 150" fill="none" stroke="#e0dcd6" stroke-width="0.6"/>'
+    +  '<path d="M 92 158 L 100 168 L 108 158 L 100 170 Z" fill="'+c+'" stroke="#2a2a3a" stroke-width="0.4"/>'
+    +  '<path d="M 88 162 L 100 170 L 112 162" fill="none" stroke="'+c+'" stroke-width="1.2"/>';
+  }
+  function makeSvg(key, c) {
+    return '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">'+makeHeadGroup(key, c)+'</svg>';
+  }
+  function makePortraitSvg(key, c) {
+    return '<svg class="id-avatar-svg" viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+         + '<g transform="translate(0,-6)">'+makeHeadGroup(key, c)+'</g>'
+         + '<g transform="translate(0,0)">'+suitSvgFragment(c)+'</g>'
+         + '</svg>';
+  }
+
+  /* ─── 状态 ─── */
+  var app   = document.getElementById("app");
+  var parts = document.getElementById("particles");
+  var idx   = 0;
+  var answers = [];
+  var screenEl = null;
+
+  function reset() { idx = 0; answers = []; }
+
+  function pickKey() {
+    var score = { A:0, B:0, C:0, D:0 };
+    answers.forEach(function(val) {
+      if (val) {
+        val.split(",").forEach(function(k) { score[k] = (score[k]||0) + 1; });
+      }
+    });
+    var max = Math.max(score.A, score.B, score.C, score.D);
+    var tops = ["A","B","C","D"].filter(function(k){ return score[k] === max; });
+    if (tops.length === 1) return tops[0];
+    if (tops.length === 2) return tops[0] + tops[1];
+    /* 3个并列：随机均匀选取2个，避免AB永远被优先 */
+    var i = Math.floor(Math.random() * tops.length);
+    var j;
+    do { j = Math.floor(Math.random() * tops.length); } while (j === i);
+    var pair = [tops[i], tops[j]].sort();
+    return pair[0] + pair[1];
+  }
+
+  /* ─── 背景猫猫 ─── */
+  function spawnBgCats() {
+    var container = document.querySelector('.bg-cats');
+    if (container) {
+      container.innerHTML = 
+        '<div class="kaomoji-wrap top-left">'
+      +   '<div class="kaomoji-bg">'
+      + '　　　☆ *　. 　☆\n'
+      + '　　. ∧＿∧　∩　* ☆\n'
+      + '* ☆ ( ・∀・)/ .\n'
+      + '　. ⊂　　 ノ* ☆\n'
+      + '☆ * (つ ノ .☆\n'
+      + '　　 (ノ'
+      +   '</div>'
+      + '</div>'
+      + '<div class="kaomoji-wrap bottom-right">'
+      +   '<div class="kaomoji-bg">'
+      + '　　　∧＿∧\n'
+      + '　　（｡･ω･｡)つ━☆・*。\n'
+      + '　⊂　　 ノ 　　　・゜+.\n'
+      + '　しーＪ　　　°。+ *´¨)\n'
+      + '　　　　　　　　　.· ´¸.·*´¨) ¸.·*¨)\n'
+      + '　　　　　　　　　　(¸.·´ (¸.·\'* ☆'
+      +   '</div>'
+      + '</div>';
+    }
+  }
+
+  /* ─── 粒子 ─── */
+  function spawnParticles() {
+    var syms = ["♡","✦","·","˚","✿"];
+    var html = "";
+    for (var i = 0; i < 18; i++) {
+      var left  = (7 + (i * 5.3) % 86).toFixed(1);
+      var top   = (8 + (i * 7.1) % 82).toFixed(1);
+      var delay = (i * .28).toFixed(2);
+      html += '<span class="pt" style="left:'+left+'%;top:'+top+'%;animation-delay:'+delay+'s">'
+            + syms[i % syms.length] + '</span>';
+    }
+    parts.innerHTML = html;
+  }
+
+  /* ─── 挂载 screen ─── */
+  function mount(el) {
+    if (screenEl && screenEl.parentNode === app) app.removeChild(screenEl);
+    screenEl = el;
+    app.appendChild(el);
+    window.scrollTo(0, 0);
+  }
+
+  /* ─── 欢迎页 ─── */
+  function showWelcome() {
+    reset();
+    var div = document.createElement("div");
+    div.className = "screen welcome-screen";
+    div.innerHTML =
+      '<div class="welcome-center">'
+    +   '<div class="welcome-card">'
+    +     '<h1 class="welcome-title">CATI</h1>'
+    +     '<p class="welcome-sub">测测你是哪只猫猫</p>'
+    +     '<p class="welcome-desc">₍˄ ₗ &nbsp; ̫ ₗ ˄₎੭ﾞ</p>'
+    +     '<a href="https://github.com/linanjin1124" target="_blank" class="welcome-author">'
+    +       '<svg viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>'
+    +       '<span>@李蓝鲸</span>'
+    +     '</a>'
+    +     '<div class="welcome-tags">'
+    +       '<span class="w-tag">10 道小题</span>'
+    +       '<span class="w-tag">10 种猫猫</span>'
+    +       '<span class="w-tag">⏱️ 约 1 分钟</span>'
+    +     '</div>'
+    +   '</div>'
+    + '</div>'
+    + '<button class="btn welcome-btn" id="startBtn">开始测试 🐾</button>'
+    + '<p class="welcome-footer">* 本测试纯属娱乐，最终解释权归喵星人所有🐈</p>';
+
+    mount(div);
+    document.getElementById("startBtn").onclick = function() { trackEvent('test', 'start', 'welcome'); showQuestion(0); };
+  }
+
+  /* ─── 题目页 ─── */
+  function showQuestion(n) {
+    idx = n;
+    var q   = Q[n];
+    var pct = Math.round((n / Q.length) * 100);
+    var badges = ["A","B","C","D"];
+
+    var div = document.createElement("div");
+    div.className = "screen";
+
+    var optsHtml = q.opts.map(function(o, i) {
+      var isPicked = answers[n] === o.val ? ' picked' : '';
+      return '<button class="opt'+isPicked+'" data-val="'+o.val+'">'
+           + '<span class="opt-badge">'+badges[i]+'</span>'
+           + '<span>'+o.label+'</span>'
+           + '<span class="opt-check">🐾</span>'
+           + '</button>';
+    }).join("");
+
+    div.innerHTML =
+      '<div class="topbar">'
+    +   '<button class="topbar-back" id="backBtn">←</button>'
+    +   '<span class="topbar-badge">🐱 猫猫测试</span>'
+    +   '<span class="topbar-count">'+(n+1)+'/'+Q.length+'</span>'
+    + '</div>'
+    + '<div class="prog-wrap">'
+    +   '<div class="prog-bar"><div class="prog-inner" id="pi" style="width:'+pct+'%"></div></div>'
+    +   '<div class="prog-cat" id="pCat" style="left:'+pct+'%">🐈</div>'
+    + '</div>'
+    + '<div class="q-card">'
+    +   '<p class="q-num">Q'+(n+1)+'</p>'
+    +   '<p class="q-text">'+q.text+'</p>'
+    + '</div>'
+    + '<div class="opts">'+optsHtml+'</div>'
+    + '<div class="q-nav">'
+    +   '<button class="q-nav-btn q-nav-prev" id="prevQBtn" '+(n===0?'style="visibility:hidden"':'')+'>上一题</button>'
+    +   '<button class="q-nav-btn q-nav-next" id="nextQBtn" '+(answers[n]?'':'disabled')+'>'+(n+1===Q.length?'查看结果':'下一题')+'</button>'
+    + '</div>';
+
+    mount(div);
+
+    // 进度条动画
+    requestAnimationFrame(function() {
+      requestAnimationFrame(function() {
+        var pi = document.getElementById("pi");
+        var pc = document.getElementById("pCat");
+        var newPct = Math.round(((n+1) / Q.length) * 100);
+        if (pi) pi.style.width = newPct + "%";
+        if (pc) pc.style.left = newPct + "%";
+      });
+    });
+
+    document.getElementById("backBtn").onclick = function() {
+      showWelcome();
+    };
+    document.getElementById("prevQBtn").onclick = function() {
+      if (n > 0) showQuestion(n - 1);
+    };
+    document.getElementById("nextQBtn").onclick = function() {
+      if (!answers[n]) return;
+      if (n + 1 < Q.length) showQuestion(n + 1);
+      else showLoading();
+    };
+
+    var opts = div.querySelectorAll(".opt");
+    opts.forEach(function(btn) {
+      btn.onclick = function() {
+        opts.forEach(function(b){ b.classList.remove("picked"); });
+        btn.classList.add("picked");
+        answers[n] = btn.dataset.val;
+        document.getElementById("nextQBtn").disabled = false;
+        
+        // 自动跳下一题（如果觉得太快可以去掉，现在有下一题按钮了）
+        setTimeout(function() {
+          if (n + 1 < Q.length) showQuestion(n + 1);
+          else showLoading();
+        }, 500);
+      };
+    });
+  }
+
+  function firstSentence(s) {
+    if (!s) return "";
+    var t = s.trim();
+    var m = t.match(/^(.+?[。！？])/);
+    if (m) return m[1];
+    return t;
+  }
+  /* ─── Loading ─── */
+  function showLoading() {
+    var div = document.createElement("div");
+    div.className = "loading-screen";
+    div.innerHTML =
+      '<div class="loading-paw">🐾</div>'
+    + '<p class="loading-txt">正在从银河里接一只猫猫来见你…</p>';
+    mount(div);
+    setTimeout(showResult, 1600);
+  }
+
+  /* ─── 结果页 ─── */
+  function trackEvent(category, action, label) {
+    try { _hmt.push(['_trackEvent', category, action, label]); } catch(e) {}
+  }
+
+  var CAT_ORDER = ["A", "B", "C", "D", "AB", "AC", "AD", "BC", "BD", "CD"];
+
+  function buildCardHtml(key) {
+    var cat = CATS[key] || CATS.A;
+    var avatarHtml = cat.img
+      ? '<img src="'+cat.img+'" alt="'+cat.name+'" draggable="false" data-key="'+key+'"/>'
+      : makePortraitSvg(key, cat.color);
+    var nameWithBreed = (cat.breed ? cat.breed + " " : "") + cat.name;
+    return ''
+    + '<div class="id-outer">'
+    +   '<div class="id-card">'
+    +     '<div class="id-watermark">'+nameWithBreed+'</div>'
+    +     '<div class="id-header">'
+    +       '<span class="id-paws" aria-hidden="true">🐾</span>'
+    +       '<span class="id-title">CAT IDcard</span>'
+    +     '</div>'
+    +     '<div class="id-body">'
+    +       '<div class="id-fields">'
+    +         '<div class="id-row">'
+    +           '<div class="id-row-label">Name</div>'
+    +           '<div class="id-name-line">'
+    +             '<div class="id-name-big">'+nameWithBreed+'</div>'
+    +             '<div class="id-name-en">'+cat.en+'</div>'
+    +           '</div>'
+    +         '</div>'
+    +         '<div class="id-row">'
+    +           '<div class="id-row-label">职称</div>'
+    +           '<div class="id-row-value">'+cat.title+'</div>'
+    +         '</div>'
+    +         '<div class="id-row">'
+    +           '<div class="id-row-label">个性签名</div>'
+    +           '<div class="id-row-value" style="font-style:italic;">「'+cat.quote+'」</div>'
+    +         '</div>'
+    +       '</div>'
+    +       '<div class="id-avatar">'+avatarHtml+'</div>'
+    +     '</div>'
+    +     '<div class="id-footer">'
+    +       '<span class="id-no">'+(cat.no || "")+'</span>'
+    +     '</div>'
+    +   '</div>'
+    + '</div>'
+    + '<div class="cat-desc-full">'
+    +   '<p>'+(cat.longDesc || cat.desc)+'</p>'
+    +   '<div class="cat-desc-quote">「'+cat.quote+'」</div>'
+    + '</div>';
+  }
+
+  function showAllCats(mineKey) {
+    var cells = [];
+    CAT_ORDER.forEach(function (k) {
+      var c = CATS[k];
+      if (!c) return;
+      var mine = k === mineKey;
+      var img = c.img ? c.img : "";
+      cells.push(
+        '<button type="button" class="cat-mini-card'+(mine ? " mine" : "")
+        +'" data-cat-key="'+k+'">'
+        +  (mine ? '<span class="cat-mine-badge">你的结果</span>' : "")
+        +  '<div class="cat-mini-img-wrap"><img src="'+img+'" alt="'+c.name+'" loading="lazy" data-key="'+k+'"/></div>'
+        +  '<div class="cat-mini-info">'
+        +    '<div class="cat-mini-breed">'+c.breed+'</div>'
+        +    '<div class="cat-mini-name">'+c.name+'</div>'
+        +    '<div class="cat-mini-title">'+c.title+'</div>'
+        +  "</div>"
+        +"</button>"
+      );
+    });
+    var div = document.createElement("div");
+    div.className = "browse-screen";
+    div.innerHTML =
+      '<div class="result-topbar">'
+    +   '<button class="result-retry-btn" id="listBackBtn">返回首页</button>'
+    +   '<span class="topbar-badge">🐱 全部猫猫</span>'
+    + '</div>'
+    + '<p class="browse-hint">点一张卡片，查看该种猫猫的完整结果页</p>'
+    + '<div class="cat-grid" id="catGrid">'
+    +   cells.join("")
+    + '</div>';
+    mount(div);
+    document.getElementById("listBackBtn").onclick = showWelcome;
+    div.querySelectorAll(".cat-mini-card").forEach(function (btn) {
+      btn.onclick = function () { showCatDetail(btn.getAttribute("data-cat-key"), mineKey); };
+    });
+  }
+
+  function showCatDetail(key, mineKey) {
+    var div = document.createElement("div");
+    div.className = "result-screen";
+    div.innerHTML =
+      '<div class="result-topbar">'
+    +   '<button class="result-retry-btn" id="detailBackBtn">返回列表</button>'
+    +   '<span class="topbar-badge">🐱 猫猫测试</span>'
+    + '</div>'
+    + buildCardHtml(key)
+    + '<button class="again-btn" id="backToListBtn" style="margin-top:.5rem">返回全部猫猫</button>';
+    mount(div);
+    var goList = function () { showAllCats(mineKey); };
+    document.getElementById("detailBackBtn").onclick = goList;
+    document.getElementById("backToListBtn").onclick  = goList;
+  }
+
+  function showResult() {
+    var key  = pickKey();
+    var cat  = CATS[key] || CATS.A;
+    trackEvent('test', 'result', (cat.breed || '') + ' ' + cat.name);
+
+    var div = document.createElement("div");
+    div.className = "result-screen";
+    div.innerHTML =
+      '<div class="result-topbar">'
+    +   '<button class="result-retry-btn" id="retryBtn">再测一次 🎀</button>'
+    +   '<span class="topbar-badge">🐱 猫猫测试</span>'
+    + '</div>'
+    + buildCardHtml(key)
+    + '<button class="share-btn" id="browseBtn">🐾 查看其他猫猫结果</button>'
+    + '<button class="again-btn" id="againBtn">再玩一次 🌸</button>';
+
+    mount(div);
+
+    document.getElementById("retryBtn").onclick   = showWelcome;
+    document.getElementById("againBtn").onclick  = showWelcome;
+    document.getElementById("browseBtn").onclick = function () { showAllCats(key); };
+  }
+
+  /* ─── 启动 ─── */
+  function init() { spawnParticles(); spawnBgCats(); showWelcome(); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+</body>
+</html>
